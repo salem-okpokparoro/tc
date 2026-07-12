@@ -288,6 +288,65 @@
     .card h3 { font-size: 1.2rem; margin-bottom: 8px; letter-spacing: -0.025em; }
     .card p { color: var(--muted); font-size: .98rem; }
 
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--panel);
+      border: 1px solid var(--border2);
+      border-left: 3px solid transparent;
+      border-radius: 16px;
+      padding: 20px 22px;
+      transition: border-color .2s ease, transform .2s ease, background .2s ease;
+    }
+    .feature-card:hover {
+      border-color: rgba(56,189,248,.32);
+      border-left-color: var(--blue);
+      background: rgba(30,41,59,.42);
+      transform: translateY(-3px);
+    }
+
+    .feature-card-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .feature-card .icon {
+      width: 38px;
+      height: 38px;
+      flex: none;
+      margin-bottom: 0;
+      font-size: 1rem;
+      border-radius: 11px;
+    }
+
+    .feature-card h3 {
+      font-size: .98rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .feature-card p {
+      color: var(--muted);
+      font-size: .85rem;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    @media (max-width: 950px) {
+      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 650px) {
+      .feature-grid { grid-template-columns: 1fr; }
+    }
+
     .security-band {
       background:
         linear-gradient(135deg, rgba(56,189,248,.10), rgba(250,204,21,.06)),
@@ -615,46 +674,90 @@
         <p>TCync stands out through the way its real app logic works: encrypted local sessions, licensed signal validation, broker symbol mapping, Live Only trade filtering, MasterCtrl close control and clear output logs.</p>
       </div>
 
-      <div class="grid grid-4">
-        <div class="card">
-          <div class="icon"><i class="fa-solid fa-bolt"></i></div>
-          <h3>Fast local copying</h3>
-          <p>Runs locally with MetaTrader 5, detecting master trades and sending matching orders to configured slave accounts.</p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-card-top">
+            <div class="icon"><i class="fa-solid fa-bolt"></i></div>
+            <h3>Fast local copying</h3>
+          </div>
+          <p>Trades copy from your master account to slave accounts in real time.</p>
         </div>
-        <div class="card">
-          <div class="icon"><i class="fa-solid fa-copy"></i></div>
-          <h3>Slave Volume mode</h3>
-          <p>Use each slave account’s saved lot size, or copy the master trade volume when you prefer direct mirroring.</p>
+        <div class="feature-card">
+          <div class="feature-card-top">
+            <div class="icon"><i class="fa-solid fa-arrows-left-right"></i></div>
+            <h3>Broker symbol mapping</h3>
+          </div>
+          <p>The same instrument is recognised across brokers, even under different symbol names.</p>
         </div>
-        <div class="card">
-          <div class="icon"><i class="fa-solid fa-sliders"></i></div>
-          <h3>Copy SL/TP</h3>
-          <p>Choose whether Stop Loss and Take Profit are copied from the master trade to slave trades where supported.</p>
+        <div class="feature-card">
+          <div class="feature-card-top">
+            <div class="icon"><i class="fa-solid fa-scale-balanced"></i></div>
+            <h3>Custom Volume</h3>
+          </div>
+          <p>Set a fixed lot size for chosen symbols, applied on every account.</p>
         </div>
-        <div class="card">
-          <div class="icon"><i class="fa-solid fa-ban"></i></div>
-          <h3>Symbol exclusions</h3>
-          <p>Exclude symbols by adding them to a list of excluded symbols: trades will not be copied for these symbols.</p>
+        <div class="feature-card">
+          <div class="feature-card-top">
+            <div class="icon"><i class="fa-solid fa-copy"></i></div>
+            <h3>Slave Volume mode</h3>
+          </div>
+          <p>Copy each slave account’s own lot size, or mirror the master’s exact volume.</p>
         </div>
-        <div class="card">
-          <div class="icon"><i class="fa-solid fa-link"></i></div>
-          <h3>MasterCtrl</h3>
-          <p>When enabled, slave trades close when the matching master trade closes. Turn it off when you want manual control.</p>
+        <div class="feature-card">
+          <div class="feature-card-top">
+            <div class="icon"><i class="fa-solid fa-sliders"></i></div>
+            <h3>Copy SL/TP</h3>
+          </div>
+          <p>Stop Loss and Take Profit carry across to slave trades.</p>
         </div>
-        <div class="card">
-          <div class="icon"><i class="fa-solid fa-forward-fast"></i></div>
-          <h3>Live Only</h3>
-          <p>Start clean by skipping trades that were already open before Run was clicked.</p>
+        <div class="feature-card">
+          <div class="feature-card-top">
+            <div class="icon"><i class="fa-solid fa-ban"></i></div>
+            <h3>Symbol exclusions</h3>
+          </div>
+          <p>Choose symbols that should never be copied to slave accounts.</p>
         </div>
-        <div class="card">
-          <div class="icon"><i class="fa-solid fa-satellite-dish"></i></div>
-          <h3>Signal channels</h3>
-          <p>License-controlled channels can validate a channel password, expiry date and decrypted main credential before use.</p>
+        <div class="feature-card">
+          <div class="feature-card-top">
+            <div class="icon"><i class="fa-solid fa-link"></i></div>
+            <h3>MasterCtrl</h3>
+          </div>
+          <p>Slave trades close automatically when the matching master trade closes.</p>
         </div>
-        <div class="card">
-          <div class="icon"><i class="fa-solid fa-file-lines"></i></div>
-          <h3>Session logs</h3>
-          <p>Save output logs to timestamped files under tcync_session/outputs, then clear the screen automatically.</p>
+        <div class="feature-card">
+          <div class="feature-card-top">
+            <div class="icon"><i class="fa-solid fa-forward-fast"></i></div>
+            <h3>Live Only</h3>
+          </div>
+          <p>Only new trades are copied, not ones already open when TCync starts.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-top">
+            <div class="icon"><i class="fa-solid fa-plug-circle-check"></i></div>
+            <h3>Broker execution compatibility</h3>
+          </div>
+          <p>Trades go through correctly across brokers with different execution rules.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-top">
+            <div class="icon"><i class="fa-solid fa-satellite-dish"></i></div>
+            <h3>Signal channels</h3>
+          </div>
+          <p>Follow a licensed signal channel instead of running your own master account.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-top">
+            <div class="icon"><i class="fa-solid fa-file-lines"></i></div>
+            <h3>Session logs</h3>
+          </div>
+          <p>A saved, timestamped record of trades, mappings and events.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-top">
+            <div class="icon"><i class="fa-solid fa-id-card"></i></div>
+            <h3>Licensed account limits</h3>
+          </div>
+          <p>Your license sets how many master and slave accounts you can run.</p>
         </div>
       </div>
     </section>
@@ -663,7 +766,7 @@
       <div class="security-band">
         <div>
           <div class="kicker"><i class="fa-solid fa-lock"></i> Encryption enabled</div>
-          <h2>Trading credentials are encrypted on local machine. End-to-end encryption enbaled for signal providers.</h2>
+          <h2>Trading credentials are encrypted on local machine. End-to-end encryption enabled for signal providers.</h2>
           <p style="color:var(--muted); margin-top:12px;">
             TCync is designed so saved trading credentials are protected through encrypted local session storage and only decrypted by the desktop app when connecting to MT5. Sensitive values are not printed into output logs, and signal-channel credentials are validated before use.
           </p>
