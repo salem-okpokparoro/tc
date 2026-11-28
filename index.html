@@ -541,6 +541,10 @@
     }
 
     .modal-overlay.open { display: flex; }
+    .modal { max-height: calc(100dvh - 40px); overflow-y: auto; }
+    #emailFallback[hidden] { display: none; }
+    .email-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .email-actions .btn { flex: 1; font-size: .85rem; padding: 10px 12px; }
 
     .modal {
       width: min(560px, 100%);
@@ -1012,16 +1016,7 @@
       </div>
       <form class="form-grid" id="packageForm">
 
-        <input
-          type="text"
-          id="website"
-          name="website"
-          autocomplete="off"
-          tabindex="-1"
-          style="display:none"
-        >
-
-        <input type="hidden" id="selectedPackage">
+<input type="hidden" id="selectedPackage">
         <input type="hidden" id="selectedCost">
         <label>Name
           <input id="customerName" type="text" autocomplete="name" required placeholder="Your name">
@@ -1039,8 +1034,17 @@
         <label>Message / requirements optional
           <textarea id="customerMessage" rows="4" placeholder="Contact support@tcync.com for increasing number of slaves, adding a signal channel, or any setup details."></textarea>
         </label>
-        <button class="btn btn-primary" type="submit" style="justify-content:center"><i class="fa-solid fa-paper-plane"></i> Send enquiry</button>
-        <p style="color:var(--muted); font-size:.86rem">Your enquiry will be sent directly. You will see a confirmation message after submission.</p>
+        <button class="btn btn-primary" type="submit" style="justify-content:center"><i class="fa-solid fa-envelope"></i> Open my email app</button>
+        <div class="email-actions">
+          <button class="btn btn-secondary" type="submit" data-email-service="gmail">Gmail</button>
+          <button class="btn btn-secondary" type="submit" data-email-service="outlook">Outlook.com</button>
+          <button class="btn btn-secondary" type="submit" data-email-service="work">Work Outlook</button>
+          <button class="btn btn-secondary" type="submit" data-email-service="yahoo">Yahoo Mail</button>
+          <button class="btn btn-secondary" type="submit" data-email-service="copy">Copy email details</button>
+        </div>
+        <p style="color:var(--muted); font-size:.86rem">Choose your email service to open a draft addressed to support@tcync.com. Review the draft and press Send in your email service. If your default email app does not open, try a webmail option above.</p>
+        <p id="emailStatus" role="status" aria-live="polite" style="color:var(--blue); font-size:.86rem"></p>
+        <textarea id="emailFallback" aria-label="Email details to copy manually" rows="7" readonly hidden></textarea>
       </form>
     </div>
   </div>
@@ -1054,7 +1058,6 @@
 
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
-    const candle = "https://script.google.com/macros/s/AKfycbyO68hbpCfdLgcL104nFDOWFj1iiL0EzCPcbap7QgL3ilIeGD-IhmriChk3EgAjnSyK/exec";
 
     const modal = document.getElementById("packageModal");
     const modalClose = document.getElementById("modalClose");
@@ -1067,6 +1070,9 @@
       button.addEventListener("click", () => {
         const packageName = button.dataset.package;
         const cost = button.dataset.monthly || button.dataset.cost || "";
+        document.getElementById("emailStatus").textContent = "";
+        document.getElementById("emailFallback").hidden = true;
+        document.getElementById("billingTerm").selectedIndex = 0;
         selectedPackage.value = packageName;
         selectedCost.value = cost;
         modalText.textContent = `${packageName} — ${cost}`;
@@ -1096,55 +1102,59 @@
       return activeButton.dataset.monthly || selectedCost.value;
     }
 
-    packageForm.addEventListener("submit", async (event) => {
+    const supportEmail = "support@tcync.com";
+    document.getElementById("billingTerm").addEventListener("change", () => {
+      modalText.textContent = `${selectedPackage.value} — ${getSelectedPackageCost()}`;
+    });
+
+    packageForm.addEventListener("submit", (event) => {
       event.preventDefault();
-
-      const submitButton = packageForm.querySelector('button[type="submit"]');
-      const originalButtonText = submitButton.innerHTML;
-
-      const payload = {
-        secret: "cedar91-whisper-engine-river-falcon-orbit-6428",
-
-        type: "tcync_package_enquiry",
-        name: document.getElementById("customerName").value.trim(),
-        email: document.getElementById("customerEmail").value.trim(),
-        package: selectedPackage.value,
-        cost: getSelectedPackageCost(),
-        billing_term: document.getElementById("billingTerm").value,
-        message: document.getElementById("customerMessage").value.trim(),
-
-        website: document.getElementById("website").value,
-
-        page: window.location.href,
-        submitted_at: new Date().toISOString()
-      };
-
-      if (!payload.name || !payload.email || !payload.package) {
-        alert("Please enter your name and email.");
+      const name = document.getElementById("customerName").value.trim();
+      const email = document.getElementById("customerEmail").value.trim();
+      const packageName = selectedPackage.value;
+      const message = document.getElementById("customerMessage").value.trim();
+      const status = document.getElementById("emailStatus");
+      const fallback = document.getElementById("emailFallback");
+      if (!name || !email || !packageName) {
+        status.textContent = "Please enter your name and email and select a package.";
         return;
       }
-
-      submitButton.disabled = true;
-      submitButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
-
-      try {
-        await fetch(candle, {
-          method: "POST",
-          mode: "no-cors",
-          headers: {
-            "Content-Type": "text/plain;charset=utf-8"
-          },
-          body: JSON.stringify(payload)
-        });
-
-        closeModal();
-        packageForm.reset();
-        alert("Thank you, we'll contact you shortly.");
-      } catch (error) {
-        alert("Sorry, the enquiry could not be sent. Please try again or contact support@tcync.com directly.");
-      } finally {
-        submitButton.disabled = false;
-        submitButton.innerHTML = originalButtonText;
+      const subject = `TCync enquiry — ${packageName}`;
+      const body = [
+        "Hello TCync Support,", "",
+        `I would like to enquire about ${packageName}.`, "",
+        `Name: ${name}`, `Email: ${email}`,
+        `Package: ${packageName}`,
+        `Billing option: ${document.getElementById("billingTerm").value}`,
+        `Quoted price: ${getSelectedPackageCost()}`, "",
+        "Message / requirements:", message || "Please advise on the next steps.",
+        "", "Kind regards,", name
+      ].join("\r\n");
+      const service = event.submitter?.dataset.emailService || "default";
+      const enc = encodeURIComponent;
+      const full = `To: ${supportEmail}\nSubject: ${subject}\n\n${body}`;
+      if (service === "copy") {
+        fallback.value = full;
+        fallback.hidden = false;
+        fallback.select();
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(full).then(() => {
+            status.textContent = "Email details copied. Paste them into your email service.";
+          }).catch(() => { status.textContent = "Copy the selected email details manually."; });
+        } else { status.textContent = "Copy the selected email details manually."; }
+        return;
+      }
+      const urls = {
+        gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(supportEmail)}&su=${enc(subject)}&body=${enc(body)}`,
+        outlook: `https://outlook.live.com/mail/0/deeplink/compose?to=${enc(supportEmail)}&subject=${enc(subject)}&body=${enc(body)}`,
+        work: `https://outlook.office.com/mail/deeplink/compose?to=${enc(supportEmail)}&subject=${enc(subject)}&body=${enc(body)}`,
+        yahoo: `https://compose.mail.yahoo.com/?to=${enc(supportEmail)}&subject=${enc(subject)}&body=${enc(body)}`
+      };
+      status.textContent = "Your email draft has been requested. Review it and press Send. If it did not open, choose another email service or copy the details.";
+      if (urls[service]) {
+        window.open(urls[service], "_blank", "noopener,noreferrer");
+      } else {
+        window.location.href = `mailto:${supportEmail}?subject=${enc(subject)}&body=${enc(body)}`;
       }
     });
   </script>
